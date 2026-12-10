@@ -135,6 +135,13 @@ end $$;
 grant execute on function public.crear_garaje(text) to anon, authenticated;
 grant execute on function public.unirse_garaje(text, text) to anon, authenticated;
 
+-- Acceso de la app a las tablas (las filas las siguen limitando las políticas RLS)
+grant usage on schema public to anon, authenticated;
+grant select on public.garajes to authenticated;
+grant select, update on public.garaje_miembros to authenticated;
+grant select, insert, update, delete on public.vehiculos, public.registros to authenticated;
+grant execute on function public.mi_garaje() to anon, authenticated;
+
 -- ---------- Fecha de modificación ----------
 create or replace function public.tocar_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at := now(); return new; end $$;
