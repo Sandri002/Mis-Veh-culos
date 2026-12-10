@@ -132,7 +132,7 @@ function guardarFactura(fila, vehiculo) {
   const clave = claveSupabase();
   if (!base || !clave) return null;
   const resp = UrlFetchApp.fetch(base + '/storage/v1/object/facturas/' + encodeURI(fila.factura_path), {
-    headers: { Authorization: 'Bearer ' + clave, apikey: clave },
+    headers: cabeceras(clave),
     muteHttpExceptions: true
   });
   if (resp.getResponseCode() !== 200) return null;
@@ -288,7 +288,7 @@ function api(metodo, ruta, cuerpo) {
   const base = PropertiesService.getScriptProperties().getProperty('SUPABASE_URL') || SUPABASE_URL;
   const opciones = {
     method: metodo.toLowerCase(),
-    headers: { apikey: clave, Authorization: 'Bearer ' + clave, Prefer: 'resolution=merge-duplicates,return=minimal' },
+    headers: Object.assign(cabeceras(clave), { Prefer: 'resolution=merge-duplicates,return=minimal' }),
     contentType: 'application/json',
     muteHttpExceptions: true
   };
@@ -308,4 +308,18 @@ function claveSupabase() {
     if (!clave && (/SERVICE|SUPABASE_KEY|SECRET_KEY/i.test(k.trim()) || /^sb_secret_/.test(v))) clave = v;
   });
   return clave ? String(clave).trim() : null;
+}
+
+// Las claves nuevas (sb_secret_...) van solo en "apikey"; las antiguas (eyJ...) también como Bearer.
+function cabeceras(clave) {
+  return /^sb_/.test(clave) ? { apikey: clave } : { apikey: clave, Authorization: 'Bearer ' + clave };
+}
+
+// Ejecútala desde el editor para comprobar la clave sin enviar nada.
+function probarClave() {
+  const clave = claveSupabase();
+  if (!clave) { Logger.log('No hay clave guardada'); return; }
+  Logger.log('Clave encontrada: empieza por ' + clave.slice(0, 14) + '… y tiene ' + clave.length + ' caracteres');
+  const r = UrlFetchApp.fetch(SUPABASE_URL + '/rest/v1/vehiculos?select=nombre', { headers: cabeceras(clave), muteHttpExceptions: true });
+  Logger.log('Respuesta de Supabase: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
 }
