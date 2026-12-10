@@ -6,14 +6,14 @@
  * Las facturas se guardan en la carpeta de Drive "Facturas vehículos".
  *
  * Instalación: ver README.md del repositorio (paso 3).
- * Propiedades del script que hay que rellenar (Configuración del proyecto > Propiedades del script):
- *   SECRETO               una contraseña inventada, la misma que se pone en Supabase
- *   SUPABASE_URL          https://xxxx.supabase.co
- *   SUPABASE_SERVICE_KEY  la clave "service_role" (o "secret") de Supabase; solo la ve este script
+ * Solo hay que añadir UNA propiedad (Configuración del proyecto > Propiedades del script):
+ *   SUPABASE_SERVICE_KEY  la clave "secret" (o "service_role") de Supabase; solo la ve este script
+ * El SECRETO se crea solo al ejecutar autorizar(), que además escribe la orden SQL para Supabase.
  */
 
 const HOJA_ID = '18IFuFe2Y4Na7HrDaH88dGzTbLM0LGD60IjDWje7M-1o';
 const CARPETA_FACTURAS = 'Facturas vehículos';
+const SUPABASE_URL = 'https://xofeeithntvvorsjthyx.supabase.co';
 
 // Pestaña y columnas (1 = A) de cada categoría. Las columnas calculadas no se tocan.
 const PESTANAS = {
@@ -128,7 +128,7 @@ function nombreVehiculo(libro, vehiculoId) {
 // ---------- Facturas en Drive ----------
 function guardarFactura(fila, vehiculo) {
   const props = PropertiesService.getScriptProperties();
-  const base = props.getProperty('SUPABASE_URL');
+  const base = props.getProperty('SUPABASE_URL') || SUPABASE_URL;
   const clave = props.getProperty('SUPABASE_SERVICE_KEY');
   if (!base || !clave) return null;
   const resp = UrlFetchApp.fetch(base + '/storage/v1/object/facturas/' + encodeURI(fila.factura_path), {
@@ -187,5 +187,11 @@ function autorizar() {
   SpreadsheetApp.openById(HOJA_ID).getName();
   carpetaFacturas();
   UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
+  const props = PropertiesService.getScriptProperties();
+  let secreto = props.getProperty('SECRETO');
+  if (!secreto) { secreto = Utilities.getUuid().replace(/-/g, ''); props.setProperty('SECRETO', secreto); }
   Logger.log('Permisos concedidos. Carpeta de facturas: ' + carpetaFacturas().getUrl());
+  Logger.log(props.getProperty('SUPABASE_SERVICE_KEY') ? 'Clave de Supabase: OK' : 'FALTA la propiedad SUPABASE_SERVICE_KEY');
+  Logger.log('Orden para Supabase (paso 5), cambia PEGA_AQUI_LA_URL_EXEC por la URL de la implementación:\n' +
+    "update sync_config set url = 'PEGA_AQUI_LA_URL_EXEC', secreto = '" + secreto + "' where id = 1;");
 }
