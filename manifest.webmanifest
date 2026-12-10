@@ -1,0 +1,14 @@
+{
+  "name": "Mis vehículos",
+  "short_name": "Vehículos",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EDEDEB",
+  "theme_color": "#EDEDEB",
+  "lang": "es",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

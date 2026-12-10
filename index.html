@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EDEDEB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vehículos">
+<title>Mis vehículos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--muted:#5E5E5E;--line:#E4E4E1;--dark:#121212;--red:#C62828;--red-ink:#A1251B;--red-soft:#FBE9E7;--field:#F2F2F0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#D9D9D6}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(130% 60% at 50% 0%,#FFFFFF 0%,#EDEDEB 48%,#D6D6D3 100%) fixed}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kicker{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#6A6A6A}
+h1.big{margin:2px 0 0;font-size:30px;font-weight:800;letter-spacing:-.8px}
+.round{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.round.dark{background:rgba(255,255,255,.12);box-shadow:none}
+.stack{display:flex;flex-direction:column;gap:16px;margin-top:18px}
+.vcard{position:relative;height:230px;border-radius:30px;overflow:hidden;background:linear-gradient(160deg,#FFFFFF 0%,#EEEEEC 100%);box-shadow:0 14px 34px rgba(0,0,0,.10);display:block;width:100%;border:0;text-align:left;padding:0}
+.vcard .ghost{position:absolute;top:4px;left:14px;font-size:104px;font-weight:900;letter-spacing:-5px;line-height:1;color:rgba(0,0,0,.06);white-space:nowrap}
+.vcard img{position:absolute;right:-8px;top:24px;max-height:150px;max-width:72%;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(0,0,0,.22))}
+.vcard .info{position:absolute;left:20px;bottom:18px;right:70px;display:flex;flex-direction:column;gap:4px}
+.vname{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.vsub{font-size:13px;color:var(--muted)}
+.pill{align-self:flex-start;margin-top:4px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:10px;padding:5px 9px}
+.pill.red{color:var(--red-ink);background:var(--red-soft)}
+.pill.ok{color:#3A3A3A;background:#E9E9E7}
+.dot{width:7px;height:7px;border-radius:4px;flex-shrink:0;display:inline-block}
+.go{position:absolute;right:18px;bottom:18px;width:40px;height:40px;border-radius:20px;background:var(--dark);display:flex;align-items:center;justify-content:center}
+.addcard{height:112px;border-radius:30px;border:1.5px dashed rgba(0,0,0,.22);display:flex;align-items:center;gap:16px;padding:0 20px;background:rgba(255,255,255,.35);width:100%;text-align:left}
+.addcard .plus{width:52px;height:52px;border-radius:26px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center}
+.hero{position:relative;overflow:hidden;margin:calc(-1 * (env(safe-area-inset-top) + 24px)) -20px 0;padding:calc(env(safe-area-inset-top) + 18px) 20px 22px;border-radius:0 0 36px 36px;background:radial-gradient(90% 70% at 50% 45%,#4A4A4D 0%,#262628 55%,#111112 100%);color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.hero .ghost{position:absolute;top:56px;left:50%;transform:translateX(-50%);font-size:150px;font-weight:900;letter-spacing:-8px;line-height:1;color:rgba(255,255,255,.08);white-space:nowrap}
+.hero .pic{position:relative;height:196px;display:flex;align-items:center;justify-content:center;margin-top:8px}
+.hero .pic img{max-height:188px;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 16px rgba(0,0,0,.45))}
+.hero .noimg{width:180px;height:120px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.7)}
+.hero h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.8px;position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;position:relative}
+.stats div{display:flex;flex-direction:column;gap:2px;border-left:1px solid rgba(255,255,255,.18);padding-left:10px;min-width:0}
+.stats b{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats span{font-size:11px;color:rgba(255,255,255,.7)}
+.card{background:rgba(255,255,255,.9);border-radius:22px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.alerts{display:flex;flex-direction:column;gap:9px;padding:12px 14px;margin-top:14px}
+.alert{display:flex;align-items:center;gap:10px;font-size:13px}
+.alert span.t{flex-grow:1}
+.alert button{border:0;background:none;font-size:12px;font-weight:700;color:var(--red);padding:4px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{position:relative;background:#fff;border-radius:20px;height:82px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 16px rgba(0,0,0,.06);font-size:13px;font-weight:600}
+.tile.warn{box-shadow:0 0 0 1.5px var(--red),0 6px 16px rgba(0,0,0,.06);color:var(--red)}
+.tile.warn::after{content:"";position:absolute;top:10px;right:12px;width:7px;height:7px;border-radius:4px;background:var(--red)}
+.tile.dark{background:var(--dark);color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.tile.wide{grid-column:span 3;flex-direction:row;height:60px}
+.seg{display:grid;gap:4px;background:rgba(0,0,0,.07);border-radius:15px;padding:4px}
+.seg button{height:38px;border:0;border-radius:12px;background:transparent;font-size:14px;font-weight:500}
+.seg button.on{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);font-weight:700}
+.darkcard{position:relative;overflow:hidden;border-radius:26px;padding:18px 20px;background:radial-gradient(100% 120% at 80% 0%,#4A4A4D 0%,#262628 55%,#111112 100%);color:#fff;display:flex;flex-direction:column;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.darkcard .ghost{position:absolute;right:-6px;bottom:-22px;font-size:96px;font-weight:900;letter-spacing:-5px;color:rgba(255,255,255,.07)}
+.chip{align-self:flex-start;font-size:12px;font-weight:600;background:rgba(255,255,255,.14);border-radius:10px;padding:5px 10px;position:relative}
+.bars{height:150px;display:flex;align-items:flex-end;justify-content:space-around;gap:10px;border-bottom:1px solid var(--line)}
+.bars .b{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;max-width:96px}
+.bars .b i{display:block;width:54px;border-radius:12px 12px 4px 4px}
+.track{height:7px;border-radius:4px;background:#EFEFEC}.track i{display:block;height:7px;border-radius:4px;background:#2A2A2C}
+.track.prev{height:4px;background:#F4F4F2}.track.prev i{height:4px;background:#C9C9C5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.sec-title{font-size:14px;font-weight:700}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mini div{background:rgba(255,255,255,.9);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.mini span{font-size:11px;color:var(--muted)}.mini b{font-size:17px;font-weight:800}
+/* hoja inferior */
+#sheet{position:fixed;inset:0;z-index:20;display:none}
+#sheet.open{display:block}
+#sheet .scrim{position:absolute;inset:0;background:rgba(20,20,20,.45)}
+#sheet .panel{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:92vh;overflow:auto;background:#fff;border-radius:30px 30px 0 0;padding:12px 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:14px}
+.handle{align-self:center;width:40px;height:5px;border-radius:3px;background:#D9D9D9;flex-shrink:0}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}
+.sheet-head h2{margin:0;font-size:22px;font-weight:700}
+.sheet-head small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+.f.full{grid-column:span 2}
+.f input,.f select,.f textarea{height:50px;border-radius:14px;border:0;background:var(--field);padding:0 14px;width:100%;min-width:0}
+.f textarea{height:72px;padding:12px 14px;resize:none}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
+.calc{background:#EDEDEB;border-radius:20px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.calc span{font-size:12px;color:var(--muted)}.calc b{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.toggle{height:52px;border:0;border-radius:16px;background:var(--field);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:15px;width:100%}
+.sw{width:46px;height:28px;border-radius:14px;background:#C9C9C9;display:flex;align-items:center;padding:0 3px}
+.sw i{width:22px;height:22px;border-radius:11px;background:#fff}
+.toggle.on .sw{background:var(--dark);justify-content:flex-end}
+.btn{height:54px;border-radius:27px;border:0;background:var(--dark);color:#fff;font-size:16px;font-weight:600;width:100%}
+.btn.ghostbtn{background:transparent;color:var(--red);border:1.5px solid #EBC9C5}
+.btn.line{background:transparent;color:var(--ink);border:1.5px solid #D6D6D6}
+.btn[disabled]{opacity:.5}
+.upl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.upl label{height:50px;border-radius:14px;border:1.5px solid #D6D6D6;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer}
+.upl input{display:none}
+.file{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:14px;padding:10px 12px}
+.file .ic{width:34px;height:34px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--red-ink)}
+.file button{border:0;background:none;width:32px;height:32px}
+.hist{display:flex;flex-direction:column}
+.hist button{border:0;background:none;text-align:left;padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%}
+.hist small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.hint{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:40;max-width:90vw}
+.center{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.code{font-weight:700;letter-spacing:.14em;font-size:18px}
+.vimg{width:100%;height:150px;border-radius:20px;background:#E9E9E7;display:flex;align-items:center;justify-content:center}
+.vimg img{max-height:130px;max-width:90%;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><p class="hint" style="text-align:center">Cargando…</p></div></div>
+<div id="sheet"><div class="scrim" data-act="cerrar"></div><div class="panel" id="panel"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const cfg = window.APP_CONFIG || {};
+const HOJA_URL = "https://docs.google.com/spreadsheets/d/18IFuFe2Y4Na7HrDaH88dGzTbLM0LGD60IjDWje7M-1o/edit";
+let sb, uid;
+const S = { me: null, garaje: null, vehiculos: [], registros: [], screen: "inicio", vid: null, periodo: null, sheet: null, factura: null, lleno: true, imagenNueva: null };
+
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eur = n => (Number(n) || 0).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const num = v => { if (v === null || v === undefined || v === "") return null; const n = parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return isNaN(n) ? null : n; };
+const kmFmt = n => n == null ? "–" : Math.round(n).toLocaleString("es-ES");
+const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const fes = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
+const addMonths = (iso, m) => { const [y, mo, d] = iso.split("-").map(Number); const dt = new Date(y, mo - 1 + m, d); return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); };
+const decStr = n => n == null ? "" : String(n).replace(".", ",");
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+const veh = id => S.vehiculos.find(v => v.id === id);
+const regs = (vid, cat) => S.registros.filter(r => r.vehiculo_id === vid && (!cat || r.categoria === cat));
+const kmActual = vid => regs(vid).reduce((m, r) => r.km != null && r.km > m ? r.km : m, 0) || null;
+const ghostWord = v => { const w = (v.modelo || "").split(/\s+/).filter(Boolean); return ((w.length > 1 ? w[1] : w[0]) || v.nombre || "").toUpperCase().slice(0, 6); };
+const imgSrc = v => v.imagen || "";
+
+// ---------- iconos ----------
+const P = {
+  gasolina: '<path d="M3 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M2 21h13"/><path d="M5 8h7"/><path d="M14 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+  taller: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  itv: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/>',
+  presion: '<path d="M12 14l4-4"/><path d="M3.3 17a9 9 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1.5"/>',
+  neumaticos: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
+  cadena: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  accesorios: '<path d="M6 7h12l1 14H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+  impuestos: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  resumen: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>', next: '<path d="M9 6l6 6-6 6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', file: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'
+};
+const ico = (k, size = 22, color = "currentColor", w = 1.8) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
+
+// ---------- categorías ----------
+const CATS = {
+  gasolina: { nombre: "Gasolina", titulo: "Repostaje", campos: ["fecha", "km", "precio_litro", "importe", "lleno", "notas"] },
+  taller: { nombre: "Taller", titulo: "Taller", campos: ["tipo", "fecha", "proveedor", "km", "importe", "concepto", "factura", "notas"], tipos: ["Revisión", "Reparación", "Mantenimiento"], prov: "Taller" },
+  itv: { nombre: "ITV", titulo: "ITV", campos: ["fecha", "proveedor", "importe", "resultado", "proxima", "factura", "notas"], prov: "Centro", prox: "Próxima ITV" },
+  presion: { nombre: "Presión", titulo: "Revisión de presión", campos: ["fecha", "presion_del", "presion_tras", "notas"] },
+  neumaticos: { nombre: "Neumáticos", titulo: "Cambio de neumáticos", campos: ["fecha", "ruedas", "modelo", "proveedor", "km", "importe", "factura", "notas"], prov: "Taller" },
+  cadena: { nombre: "Cadena", titulo: "Limpieza de cadena", campos: ["fecha", "km", "notas"] },
+  accesorios: { nombre: "Accesorios", titulo: "Accesorio", campos: ["fecha", "concepto", "importe", "notas"] },
+  impuestos: { nombre: "Impuestos", titulo: "Impuestos y seguros", campos: ["tipo", "fecha", "concepto", "proveedor", "importe", "proxima", "factura", "notas"], tipos: ["Seguro", "Impuesto de circulación", "Otro"], prov: "Empresa", prox: "Vencimiento" }
+};
+const GASTO_CATS = ["gasolina", "taller", "itv", "neumaticos", "accesorios", "impuestos"];
+
+// ---------- avisos ----------
+function avisos(v) {
+  const out = [], t = hoy();
+  const pr = regs(v.id, "presion").map(r => r.fecha).sort().pop();
+  if (!pr) out.push({ rojo: true, cat: "presion", txt: "Presión de ruedas sin revisar", corto: "Revisar presión" });
+  else { const prox = addMonths(pr, v.presion_meses || 2); if (t >= prox) out.push({ rojo: true, cat: "presion", txt: "Revisar presión (última: " + fes(pr) + ")", corto: "Revisar presión" }); else out.push({ rojo: false, cat: "presion", txt: "Presión: próxima revisión el " + fes(prox) }); }
+  const itv = regs(v.id, "itv").map(r => r.proxima).filter(Boolean).sort().pop();
+  if (itv) {
+    if (t > itv) out.push({ rojo: true, cat: "itv", txt: "ITV vencida desde el " + fes(itv), corto: "ITV vencida" });
+    else if (t >= addMonths(itv, -(v.itv_aviso_meses ?? 2))) out.push({ rojo: true, cat: "itv", txt: "Pide cita para la ITV: " + fes(itv), corto: "Pedir cita ITV" });
+    else out.push({ rojo: false, cat: "itv", txt: "ITV: " + fes(itv) });
+  }
+  if (v.tipo === "Moto" && v.cadena_km) {
+    const ult = regs(v.id, "cadena").reduce((m, r) => r.km != null && r.km > m ? r.km : m, 0);
+    const act = kmActual(v.id) || 0;
+    if (!ult) out.push({ rojo: false, cat: "cadena", txt: "Cadena: sin limpiezas apuntadas" });
+    else {
+      const desde = act - ult, snooze = Number(localStorage.getItem("cadena:" + v.id) || 0);
+      if (desde >= v.cadena_km && act >= snooze) out.push({ rojo: true, cat: "cadena", txt: "Limpiar cadena: llevas " + kmFmt(desde) + " km", corto: "Limpiar cadena", posponer: act + (v.cadena_recordatorio_km || 100) });
+      else out.push({ rojo: false, cat: "cadena", txt: "Cadena: próxima limpieza a los " + kmFmt(ult + v.cadena_km) + " km" });
+    }
+  }
+  const lim = addMonths(t, 1);
+  regs(v.id, "impuestos").filter(r => r.proxima && r.proxima >= t && r.proxima <= lim).forEach(r => out.push({ rojo: true, cat: "impuestos", txt: "Vence " + (r.concepto || r.tipo || "un pago") + " el " + fes(r.proxima), corto: "Vence " + (r.tipo || "un pago") }));
+  return out.sort((a, b) => b.rojo - a.rojo);
+}
+
+// ---------- pantallas ----------
+function render() {
+  const app = $("#app");
+  if (!S.me) { app.innerHTML = vistaEntrada(); return; }
+  if (S.screen === "vehiculo" && veh(S.vid)) app.innerHTML = vistaVehiculo(veh(S.vid));
+  else if (S.screen === "resumen" && veh(S.vid)) app.innerHTML = vistaResumen(veh(S.vid));
+  else if (S.screen === "ajustes") app.innerHTML = vistaAjustes();
+  else if (S.screen === "editVeh") app.innerHTML = vistaEditVeh(S.vid ? veh(S.vid) : null);
+  else { S.screen = "inicio"; app.innerHTML = vistaInicio(); }
+}
+
+function vistaEntrada() {
+  return `<div class="center">
+    <div><div class="kicker">Garaje</div><h1 class="big">Mis vehículos</h1></div>
+    <p class="hint" style="font-size:14px">Escribe tu nombre y entra con el código del garaje. Si sois dos, los dos usáis el mismo código.</p>
+    <label class="f">Tu nombre<input id="inNombre" maxlength="20" autocomplete="given-name"></label>
+    <label class="f">Código del garaje<input id="inCodigo" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.12em"></label>
+    <button class="btn" data-act="unirse">Entrar</button>
+    <button class="btn line" data-act="crear">Crear un garaje nuevo</button>
+  </div>`;
+}
+
+function vistaInicio() {
+  const vs = S.vehiculos.filter(v => v.activo);
+  const cards = vs.map(v => {
+    const a = avisos(v).find(x => x.rojo);
+    const km = kmActual(v.id);
+    const img = imgSrc(v);
+    return `<button class="vcard" data-act="abrir" data-id="${v.id}">
+      <span class="ghost" aria-hidden="true">${esc(ghostWord(v))}</span>
+      ${img ? `<img src="${esc(img)}" alt="">` : ""}
+      <span class="info"><span class="vname">${esc(v.nombre)}</span>
+        <span class="vsub">${esc([v.modelo, km ? kmFmt(km) + " km" : "sin km"].filter(Boolean).join(" · "))}</span>
+        ${a ? `<span class="pill red"><span class="dot" style="background:var(--red)"></span>${esc(a.corto || a.txt)}</span>` : `<span class="pill ok">Todo al día</span>`}
+      </span>
+      <span class="go">${ico("next", 16, "#fff", 2.2)}</span>
+    </button>`;
+  }).join("");
+  return `<div class="top"><div><div class="kicker">Garaje</div><h1 class="big">Mis vehículos</h1></div>
+    <button class="round" data-act="ajustes" aria-label="Ajustes">${ico("gear", 21)}</button></div>
+    <div class="stack">${cards}
+      <button class="addcard" data-act="nuevoVeh"><span class="plus">${ico("plus", 20, "#111", 2)}</span>
+        <span><span class="vname" style="font-size:17px;display:block">Añadir vehículo</span><span class="vsub">Datos, imagen y presiones</span></span></button>
+    </div>`;
+}
+
+function vistaVehiculo(v) {
+  const km = kmActual(v.id), av = avisos(v);
+  const itv = regs(v.id, "itv").map(r => r.proxima).filter(Boolean).sort().pop();
+  const rojos = new Set(av.filter(a => a.rojo).map(a => a.cat));
+  const cats = ["gasolina", "taller", "itv", "presion", "neumaticos"].concat(v.tipo === "Moto" && v.cadena_km ? ["cadena"] : [], ["accesorios", "impuestos"]);
+  const tiles = cats.map(c => `<button class="tile${rojos.has(c) ? " warn" : ""}" data-act="cat" data-cat="${c}">${ico(c, 22)}${CATS[c].nombre}</button>`);
+  tiles.push(`<button class="tile dark${(cats.length + 1) % 3 === 1 ? " wide" : ""}" data-act="resumen">${ico("resumen", 22, "#fff")}Resumen</button>`);
+  const img = imgSrc(v);
+  return `<div class="hero">
+      <div class="top" style="position:relative">
+        <button class="round dark" data-act="inicio" aria-label="Volver">${ico("back", 20, "#fff", 2)}</button>
+        <span class="kicker" style="color:rgba(255,255,255,.75)">${v.tipo === "Moto" ? "Mi moto" : "Mi coche"}</span>
+        <button class="round dark" data-act="editVeh" data-id="${v.id}" aria-label="Editar vehículo">${ico("edit", 19, "#fff")}</button>
+      </div>
+      <span class="ghost" aria-hidden="true">${esc(ghostWord(v))}</span>
+      <div class="pic">${img ? `<img src="${esc(img)}" alt="${esc(v.modelo || v.nombre)}">` : `<button class="noimg" data-act="editVeh" data-id="${v.id}" style="background:none">Añadir imagen</button>`}</div>
+      <h1>${esc(v.modelo || v.nombre)}</h1>
+      <div class="stats">
+        <div><b>${kmFmt(km)}</b><span>km actuales</span></div>
+        <div><b>${esc(v.matricula || "–")}</b><span>matrícula</span></div>
+        <div><b>${itv ? itv.slice(5, 7) + "/" + itv.slice(0, 4) : "–"}</b><span>próxima ITV</span></div>
+      </div>
+    </div>
+    ${av.length ? `<div class="card alerts">${av.map(a => `<div class="alert"><span class="dot" style="background:${a.rojo ? "var(--red)" : "#9C9C9C"}"></span><span class="t" style="color:${a.rojo ? "var(--ink)" : "#4A4A4A"}">${esc(a.txt)}</span>${a.posponer ? `<button data-act="posponer" data-id="${v.id}" data-km="${a.posponer}">En 100 km</button>` : a.rojo ? `<button data-act="cat" data-cat="${a.cat}">Apuntar</button>` : ""}</div>`).join("")}</div>` : ""}
+    <div class="grid">${tiles.join("")}</div>`;
+}
+
+// ---------- resumen ----------
+function litrosDe(r) { return r.precio_litro > 0 && r.importe > 0 ? r.importe / r.precio_litro : 0; }
+function calcResumen(v, per) {
+  const all = regs(v.id);
+  const enRango = r => per === "Total" || (r.fecha || "").slice(0, 4) === per;
+  const cat = {}; GASTO_CATS.forEach(c => cat[c] = 0);
+  all.filter(enRango).forEach(r => { if (cat[r.categoria] !== undefined) cat[r.categoria] += Number(r.importe) || 0; });
+  const gastos = Object.values(cat).reduce((a, b) => a + b, 0);
+  const compraAnio = v.fecha_compra ? v.fecha_compra.slice(0, 4) : null;
+  const compra = Number(v.precio_compra) || 0;
+  const compraEn = per === "Total" ? compra : (compraAnio === per ? compra : 0);
+  // km del periodo
+  const conKm = all.filter(r => r.km != null);
+  let kmPer = 0;
+  if (per === "Total") { if (conKm.length) kmPer = Math.max(...conKm.map(r => r.km)) - Math.min(...conKm.map(r => r.km)); }
+  else {
+    const dentro = conKm.filter(enRango), antes = conKm.filter(r => r.fecha < per + "-01-01");
+    if (dentro.length) { const max = Math.max(...dentro.map(r => r.km)); const base = antes.length ? Math.max(...antes.map(r => r.km)) : Math.min(...dentro.map(r => r.km)); kmPer = Math.max(0, max - base); }
+  }
+  // consumo con depósitos llenos
+  const gas = all.filter(r => r.categoria === "gasolina" && r.km != null).sort((a, b) => a.km - b.km);
+  let L = 0, K = 0;
+  gas.forEach((r, i) => {
+    if (!r.lleno || !enRango(r)) return;
+    let j = i - 1; while (j >= 0 && !gas[j].lleno) j--;
+    if (j < 0) return;
+    let l = 0; for (let k = j + 1; k <= i; k++) l += litrosDe(gas[k]);
+    L += l; K += r.km - gas[j].km;
+  });
+  const litros = gas.filter(enRango).reduce((s, r) => s + litrosDe(r), 0);
+  return { cat, gastos, compraEn, total: gastos + compraEn, kmPer, consumo: K > 0 ? L / K * 100 : null, litros, costeKm: kmPer > 0 ? gastos / kmPer : null };
+}
+function aniosDe(v) {
+  const s = new Set(regs(v.id).filter(r => GASTO_CATS.includes(r.categoria)).map(r => (r.fecha || "").slice(0, 4)).filter(Boolean));
+  if (v.fecha_compra) s.add(v.fecha_compra.slice(0, 4));
+  return [...s].sort();
+}
+function vistaResumen(v) {
+  const anios = aniosDe(v);
+  const opciones = anios.slice(-3).concat("Total");
+  if (!S.periodo || !opciones.includes(S.periodo)) S.periodo = anios.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : "Total";
+  const per = S.periodo, R = calcResumen(v, per);
+  const prevY = per !== "Total" && anios.includes(String(Number(per) - 1)) ? String(Number(per) - 1) : null;
+  const Rp = prevY ? calcResumen(v, prevY) : null;
+  let titulo, chip;
+  if (per === "Total") { titulo = "Coste total con la compra"; chip = "Gastos " + eur(R.gastos) + " · compra " + eur(R.compraEn); }
+  else { titulo = "Gasto en " + per; chip = Rp && Rp.total > 0 ? (R.total >= Rp.total ? "+" : "") + Math.round((R.total - Rp.total) / Rp.total * 100) + " % respecto a " + prevY : "Primer año con datos"; }
+  const porAnio = anios.map(y => [y, calcResumen(v, y).total]);
+  const ymax = Math.max(1, ...porAnio.map(x => x[1]));
+  const media = porAnio.length ? porAnio.reduce((s, x) => s + x[1], 0) / porAnio.length : 0;
+  const max = Math.max(1, ...GASTO_CATS.map(c => R.cat[c]), ...(Rp ? GASTO_CATS.map(c => Rp.cat[c]) : [0]));
+  const movs = regs(v.id).filter(r => r.importe > 0 && (per === "Total" || r.fecha.slice(0, 4) === per)).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 5);
+  return `<div class="top"><button class="round" data-act="volverVeh" aria-label="Volver">${ico("back", 20, "#111", 2)}</button>
+      <h1 style="margin:0;font-size:17px;font-weight:700">Resumen · ${esc(v.nombre)}</h1><span style="width:44px"></span></div>
+    <div class="stack" style="gap:14px">
+      <div class="seg" style="grid-template-columns:repeat(${opciones.length},minmax(0,1fr))">${opciones.map(o => `<button class="${o === per ? "on" : ""}" data-act="periodo" data-p="${o}">${o}</button>`).join("")}</div>
+      <div class="darkcard"><span class="ghost" aria-hidden="true">${esc(per === "Total" ? ghostWord(v) : per)}</span>
+        <span style="font-size:13px;color:rgba(255,255,255,.72);position:relative">${titulo}</span>
+        <span style="font-size:36px;font-weight:800;letter-spacing:-1px;position:relative">${eur(R.total)}</span>
+        <span class="chip">${esc(chip)}</span></div>
+      ${porAnio.length ? `<div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="row"><span class="sec-title">Gasto por años</span><span class="hint">Media anual ${eur(media)}</span></div>
+        <div class="bars">${porAnio.map(([y, t]) => `<div class="b"><span style="font-size:12px;font-weight:600">${eur(t)}</span><i style="height:${Math.max(6, Math.round(t / ymax * 110))}px;background:${per === "Total" || per === y ? "#2A2A2C" : "#CFCFCB"}"></i></div>`).join("")}</div>
+        <div style="display:flex;justify-content:space-around;gap:10px;margin-top:-4px">${porAnio.map(([y]) => `<span class="hint" style="flex:1;max-width:96px;text-align:center">${y}</span>`).join("")}</div>
+      </div>` : ""}
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="row"><span class="sec-title">Por categoría</span>${Rp ? `<span class="hint" style="display:flex;align-items:center;gap:6px"><i style="width:14px;height:4px;border-radius:2px;background:#C9C9C5;display:inline-block"></i>En ${prevY}</span>` : ""}</div>
+        ${GASTO_CATS.map(c => `<div style="display:flex;flex-direction:column;gap:5px">
+          <div class="row"><span style="color:#3A3A3A">${c === "impuestos" ? "Impuestos y seguros" : CATS[c].nombre}</span><b>${eur(R.cat[c])}</b></div>
+          <div class="track"><i style="width:${Math.round(R.cat[c] / max * 100)}%"></i></div>
+          ${Rp ? `<div style="display:flex;align-items:center;gap:8px"><div class="track prev" style="flex:1"><i style="width:${Math.round(Rp.cat[c] / max * 100)}%"></i></div><span class="hint" style="width:76px;text-align:right">${eur(Rp.cat[c])}</span></div>` : ""}
+        </div>`).join("")}
+        ${per !== "Total" && Number(v.precio_compra) && !v.fecha_compra ? `<span class="hint">La compra no cuenta en los años porque falta su fecha (Editar vehículo).</span>` : ""}
+      </div>
+      <div class="mini">
+        <div><span>Km ${per === "Total" ? "recorridos" : "en " + per}</span><b>${kmFmt(R.kmPer)}</b></div>
+        <div><span>Consumo</span><b>${R.consumo ? R.consumo.toFixed(1).replace(".", ",") : "–"} <span>L/100</span></b></div>
+        <div><span>Coste por km</span><b>${R.costeKm ? R.costeKm.toFixed(2).replace(".", ",") : "–"} <span>€/km</span></b></div>
+      </div>
+      ${movs.length ? `<div class="card" style="display:flex;flex-direction:column;gap:10px"><span class="sec-title">Últimos movimientos</span>
+        ${movs.map(r => `<div class="row"><div><div>${esc(r.concepto || CATS[r.categoria].titulo)}</div><div class="hint">${CATS[r.categoria].nombre} · ${fes(r.fecha)}</div></div><b>${eur(r.importe)}</b></div>`).join("")}</div>` : ""}
+    </div>`;
+}
+
+// ---------- ajustes y vehículos ----------
+function vistaAjustes() {
+  return `<div class="top"><button class="round" data-act="inicio" aria-label="Volver">${ico("back", 20, "#111", 2)}</button>
+      <h1 style="margin:0;font-size:17px;font-weight:700">Ajustes</h1><span style="width:44px"></span></div>
+    <div class="stack" style="gap:14px">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <label class="f">Tu nombre<input id="inMiNombre" value="${esc(S.me.nombre)}" maxlength="20"></label>
+        <div class="row"><span>Código del garaje</span><span class="code">${esc(S.garaje)}</span></div>
+        <span class="hint">Compártelo con quien quieras que lleve los vehículos contigo.</span>
+        <button class="btn line" data-act="guardarNombre">Guardar nombre</button>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:4px">
+        <span class="sec-title" style="margin-bottom:6px">Vehículos</span>
+        <div class="hist">${S.vehiculos.map(v => `<button data-act="editVeh" data-id="${v.id}"><span><b>${esc(v.nombre)}</b><small>${esc([v.modelo, v.activo ? "" : "oculto"].filter(Boolean).join(" · ") || "Sin datos")}</small></span>${ico("next", 16, "#9A9A9A", 2)}</button>`).join("")}</div>
+        <button class="btn line" data-act="nuevoVeh" style="margin-top:8px">Añadir vehículo</button>
+      </div>
+      <a class="btn line" href="${HOJA_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center">Abrir la hoja de cálculo</a>
+    </div>`;
+}
+
+function vistaEditVeh(v) {
+  v = v || { nombre: "", tipo: "Coche", presion_meses: 2, itv_aviso_meses: 2, activo: true };
+  S.editTipo = S.editTipo || v.tipo;
+  const img = S.imagenNueva ? S.imagenNueva.url : imgSrc(v);
+  const moto = S.editTipo === "Moto";
+  return `<div class="top"><button class="round" data-act="${v.id ? "volverAjustes" : "inicio"}" aria-label="Volver">${ico("back", 20, "#111", 2)}</button>
+      <h1 style="margin:0;font-size:17px;font-weight:700">${v.id ? "Editar vehículo" : "Nuevo vehículo"}</h1><span style="width:44px"></span></div>
+    <form id="fVeh" class="stack" style="gap:14px" data-id="${v.id || ""}">
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+        <div class="vimg">${img ? `<img src="${esc(img)}" alt="">` : `<span class="hint">PNG con fondo transparente</span>`}</div>
+        <div class="upl" style="width:100%"><label>${ico("camera", 18)}Subir imagen<input type="file" accept="image/*" data-act="imagen"></label>
+          <button type="button" class="btn line" style="height:50px;border-radius:14px;font-size:14px" data-act="quitarImagen">Quitar</button></div>
+      </div>
+      <div class="card fields">
+        <label class="f">Nombre<input name="nombre" value="${esc(v.nombre)}" required maxlength="24"></label>
+        <label class="f">Tipo<select name="tipo" data-act="tipoVeh"><option${!moto ? " selected" : ""}>Coche</option><option${moto ? " selected" : ""}>Moto</option></select></label>
+        <label class="f full">Marca y modelo<input name="modelo" value="${esc(v.modelo)}" placeholder="Volkswagen T-Roc"></label>
+        <label class="f">Matrícula<input name="matricula" value="${esc(v.matricula)}" autocapitalize="characters"></label>
+        <label class="f">Fecha de compra<input type="date" name="fecha_compra" value="${esc(v.fecha_compra)}"></label>
+        <label class="f">Precio de compra (€)<input name="precio_compra" inputmode="decimal" value="${decStr(v.precio_compra)}"></label>
+        <span></span>
+        <label class="f">Presión ${moto ? "delantera" : "delantera"} (bar)<input name="presion_del" inputmode="decimal" value="${decStr(v.presion_del)}"></label>
+        <label class="f">Presión trasera (bar)<input name="presion_tras" inputmode="decimal" value="${decStr(v.presion_tras)}"></label>
+        <label class="f">Revisar presión cada (meses)<input name="presion_meses" inputmode="numeric" value="${v.presion_meses ?? 2}"></label>
+        <label class="f">Aviso ITV (meses antes)<input name="itv_aviso_meses" inputmode="numeric" value="${v.itv_aviso_meses ?? 2}"></label>
+        ${moto ? `<label class="f">Limpiar cadena cada (km)<input name="cadena_km" inputmode="numeric" value="${v.cadena_km ?? 500}"></label>
+        <label class="f">Recordar de nuevo cada (km)<input name="cadena_recordatorio_km" inputmode="numeric" value="${v.cadena_recordatorio_km ?? 100}"></label>` : ""}
+        <label class="f full" style="flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--ink)"><input type="checkbox" name="activo" ${v.activo !== false ? "checked" : ""} style="width:22px;height:22px">Mostrar en el inicio</label>
+      </div>
+      <button class="btn" type="submit">Guardar</button>
+      ${v.id ? `<button class="btn ghostbtn" type="button" data-act="borrarVeh" data-id="${v.id}">Eliminar vehículo y sus registros</button>` : ""}
+    </form>`;
+}
+
+// ---------- hoja de categoría ----------
+function abrirCat(cat, editId) {
+  S.sheet = { cat, editId: editId || null };
+  const r = editId ? S.registros.find(x => x.id === editId) : null;
+  S.factura = r && r.factura_path ? { path: r.factura_path, nombre: r.factura_nombre || "Factura" } : null;
+  S.lleno = r ? !!r.lleno : true;
+  pintarSheet();
+  $("#sheet").classList.add("open");
+}
+function cerrarSheet() { S.sheet = null; S.factura = null; $("#sheet").classList.remove("open"); }
+
+function pintarSheet() {
+  const { cat, editId } = S.sheet, C = CATS[cat], v = veh(S.vid);
+  const r = editId ? S.registros.find(x => x.id === editId) : {};
+  const ultKm = kmActual(v.id);
+  const campo = k => {
+    switch (k) {
+      case "fecha": return `<label class="f">Fecha<input type="date" name="fecha" value="${esc(r.fecha || hoy())}" required></label>`;
+      case "km": return `<label class="f">Km del vehículo<input name="km" inputmode="numeric" value="${r.km != null ? r.km : ""}" placeholder="${ultKm ? "Último: " + kmFmt(ultKm) : ""}" ${cat === "gasolina" || cat === "cadena" ? "required" : ""}></label>`;
+      case "precio_litro": return `<label class="f">Precio por litro (€)<input name="precio_litro" inputmode="decimal" value="${decStr(r.precio_litro)}" required></label>`;
+      case "importe": return `<label class="f">${cat === "gasolina" ? "Importe total (€)" : "Importe (€)"}<input name="importe" inputmode="decimal" value="${decStr(r.importe)}" ${cat === "gasolina" ? "required" : ""}></label>`;
+      case "lleno": return `<div class="f full"><div class="calc"><div><span>Gasolina puesta</span><br><b id="cLitros">–</b></div><div style="text-align:right"><span>Km recorridos</span><br><b id="cKm" style="font-size:18px">–</b></div></div></div>
+        <div class="f full"><button type="button" class="toggle${S.lleno ? " on" : ""}" data-act="lleno" aria-pressed="${S.lleno}"><span>He llenado el depósito</span><span class="sw"><i></i></span></button>
+        <span class="hint">Con el depósito lleno se calcula el consumo real.${v.tipo === "Moto" && v.cadena_km ? " Los km también avisan de la cadena." : ""}</span></div>`;
+      case "tipo": return `<label class="f full">Tipo<select name="tipo">${C.tipos.map(t => `<option${r.tipo === t ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+      case "proveedor": return `<label class="f">${C.prov}<input name="proveedor" value="${esc(r.proveedor)}"></label>`;
+      case "concepto": return `<label class="f full">Concepto<input name="concepto" value="${esc(r.concepto)}" ${cat === "accesorios" ? "required" : ""}></label>`;
+      case "resultado": return `<label class="f">Resultado<select name="resultado"><option></option>${["Favorable", "Desfavorable", "Negativa"].map(t => `<option${r.resultado === t ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+      case "proxima": return `<label class="f">${C.prox}<input type="date" name="proxima" value="${esc(r.proxima)}"></label>`;
+      case "ruedas": return `<label class="f">Ruedas<select name="ruedas"><option></option>${(v.tipo === "Moto" ? ["Delantera", "Trasera", "Ambas"] : ["Delanteras", "Traseras", "Las cuatro"]).map(t => `<option${r.ruedas === t ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+      case "modelo": return `<label class="f">Modelo de neumático<input name="modelo" value="${esc(r.modelo)}"></label>`;
+      case "presion_del": return `<label class="f">Delantera (bar)<input name="presion_del" inputmode="decimal" value="${decStr(r.presion_del ?? v.presion_del)}"></label>`;
+      case "presion_tras": return `<label class="f">Trasera (bar)<input name="presion_tras" inputmode="decimal" value="${decStr(r.presion_tras ?? v.presion_tras)}"></label>`;
+      case "notas": return `<label class="f full">Notas<input name="notas" value="${esc(r.notas)}"></label>`;
+      case "factura": return `<div class="f full">Factura
+        <div class="upl"><label>${ico("camera", 18)}Hacer foto<input type="file" accept="image/*" capture="environment" data-act="factura"></label>
+        <label>${ico("file", 18)}Subir PDF<input type="file" accept="application/pdf,image/*" data-act="factura"></label></div>
+        ${S.factura ? `<div class="file"><span class="ic">${/\.pdf$/i.test(S.factura.nombre) ? "PDF" : "IMG"}</span><button type="button" data-act="verFactura" style="flex:1;text-align:left;width:auto;height:auto;font-size:13px;font-weight:500;color:var(--ink)">${esc(S.factura.nombre)}<small class="hint" style="display:block">Se guarda también en Google Drive</small></button><button type="button" data-act="quitarFactura" aria-label="Quitar factura">${ico("close", 14, "#5E5E5E", 2.2)}</button></div>` : ""}</div>`;
+    }
+    return "";
+  };
+  const extra = cat === "presion" && (v.presion_del || v.presion_tras) ? `<span class="hint">Presión ideal: ${decStr(v.presion_del)} delante · ${decStr(v.presion_tras)} detrás.</span>` : "";
+  const hist = regs(v.id, cat).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "") || (b.km || 0) - (a.km || 0));
+  const linea = x => {
+    if (cat === "gasolina") return [kmFmt(x.km) + " km", x.precio_litro ? decStr(x.precio_litro) + " €/L" : "", litrosDe(x) ? litrosDe(x).toFixed(2).replace(".", ",") + " L" : ""];
+    if (cat === "presion") return [decStr(x.presion_del) + " / " + decStr(x.presion_tras) + " bar"];
+    if (cat === "cadena") return [kmFmt(x.km) + " km"];
+    return [x.concepto || x.tipo || x.resultado || "", x.proveedor || "", x.km ? kmFmt(x.km) + " km" : ""];
+  };
+  $("#panel").innerHTML = `<span class="handle"></span>
+    <div class="sheet-head"><div><h2>${editId ? "Editar · " : ""}${C.titulo}</h2><small>${esc(v.nombre)}${ultKm ? " · último: " + kmFmt(ultKm) + " km" : ""}</small></div>
+      <button class="round" style="background:var(--field);box-shadow:none" data-act="cerrar" aria-label="Cerrar">${ico("close", 18, "#111", 2)}</button></div>
+    <form id="fReg" style="display:flex;flex-direction:column;gap:14px">
+      <div class="fields">${C.campos.map(campo).join("")}</div>${extra}
+      <button class="btn" type="submit">${editId ? "Guardar cambios" : "Guardar"}</button>
+      ${editId ? `<button class="btn ghostbtn" type="button" data-act="borrarReg" data-id="${editId}">Eliminar</button><button class="btn line" type="button" data-act="cat" data-cat="${cat}">Nuevo registro</button>` : ""}
+    </form>
+    ${hist.length ? `<div><span class="sec-title">Historial</span><div class="hist" style="margin-top:6px">${hist.map(x => `<button data-act="editReg" data-id="${x.id}"><span>${esc(fes(x.fecha))}${x.factura_path ? " · factura" : ""}<small>${esc(linea(x).filter(Boolean).join(" · "))}</small></span><b>${x.importe != null ? eur(x.importe) : ""}</b></button>`).join("")}</div></div>` : ""}`;
+  if (cat === "gasolina") calcGas();
+}
+
+function calcGas() {
+  const f = $("#fReg"); if (!f) return;
+  const p = num(f.precio_litro.value), i = num(f.importe.value), k = num(f.km.value);
+  $("#cLitros").textContent = p > 0 && i > 0 ? (i / p).toFixed(2).replace(".", ",") + " L" : "–";
+  const vid = S.vid, editId = S.sheet.editId;
+  const prev = regs(vid).filter(r => r.km != null && r.id !== editId && (k == null || r.km < k)).reduce((m, r) => Math.max(m, r.km), 0);
+  $("#cKm").textContent = k && prev ? kmFmt(k - prev) + " km" : "–";
+}
+
+// ---------- datos ----------
+async function q(p) { const r = await p; if (r.error) throw r.error; return r.data; }
+async function cargar() {
+  const [vs, rs] = await Promise.all([
+    q(sb.from("vehiculos").select("*").order("orden").order("created_at")),
+    q(sb.from("registros").select("*").order("fecha", { ascending: false }))
+  ]);
+  S.vehiculos = vs; S.registros = rs.map(r => ({ ...r, importe: r.importe != null ? Number(r.importe) : null, precio_litro: r.precio_litro != null ? Number(r.precio_litro) : null, presion_del: r.presion_del != null ? Number(r.presion_del) : null, presion_tras: r.presion_tras != null ? Number(r.presion_tras) : null }));
+  S.vehiculos.forEach(v => ["precio_compra", "presion_del", "presion_tras"].forEach(k => { if (v[k] != null) v[k] = Number(v[k]); }));
+}
+let recargaT;
+function escuchar() {
+  const rec = () => { clearTimeout(recargaT); recargaT = setTimeout(async () => { try { await cargar(); if (!S.sheet) render(); else { render(); pintarSheet(); } } catch (e) { } }, 400); };
+  sb.channel("garaje-" + S.garaje)
+    .on("postgres_changes", { event: "*", schema: "public", table: "registros", filter: "garaje_id=eq." + S.garaje }, rec)
+    .on("postgres_changes", { event: "*", schema: "public", table: "vehiculos", filter: "garaje_id=eq." + S.garaje }, rec)
+    .subscribe();
+}
+
+async function comprimir(file, maxLado, tipo, calidad) {
+  if (!/^image\//.test(file.type) || file.type === "image/gif") return file;
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, maxLado / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(b => res(b || file), tipo, calidad));
+}
+async function subir(bucket, file, ext) {
+  const path = S.garaje + "/" + crypto.randomUUID() + "." + ext;
+  await q(sb.storage.from(bucket).upload(path, file, { contentType: file.type || undefined, upsert: false }));
+  return path;
+}
+
+async function guardarRegistro(f) {
+  const { cat, editId } = S.sheet, v = veh(S.vid);
+  const fd = new FormData(f), row = { categoria: cat, vehiculo_id: v.id, garaje_id: S.garaje };
+  for (const [k, val] of fd.entries()) {
+    if (["km"].includes(k)) row[k] = num(val) != null ? Math.round(num(val)) : null;
+    else if (["importe", "precio_litro", "presion_del", "presion_tras"].includes(k)) row[k] = num(val);
+    else row[k] = String(val).trim() || null;
+  }
+  if (cat === "gasolina") row.lleno = S.lleno;
+  if (S.factura && S.factura.file) {
+    const fl = S.factura.file, esPdf = fl.type === "application/pdf";
+    const blob = esPdf ? fl : await comprimir(fl, 2000, "image/jpeg", 0.82);
+    row.factura_path = await subir("facturas", blob, esPdf ? "pdf" : "jpg");
+    row.factura_nombre = S.factura.nombre;
+  } else if (CATS[cat].campos.includes("factura")) {
+    row.factura_path = S.factura ? S.factura.path : null; row.factura_nombre = S.factura ? S.factura.nombre : null;
+  }
+  if (editId) await q(sb.from("registros").update(row).eq("id", editId));
+  else { row.creado_por = S.me.nombre; await q(sb.from("registros").insert(row)); }
+  await cargar();
+}
+
+async function guardarVehiculo(f) {
+  const fd = new FormData(f), id = f.dataset.id, row = { garaje_id: S.garaje };
+  for (const [k, val] of fd.entries()) {
+    if (["precio_compra", "presion_del", "presion_tras"].includes(k)) row[k] = num(val);
+    else if (["presion_meses", "itv_aviso_meses", "cadena_km", "cadena_recordatorio_km"].includes(k)) row[k] = num(val) != null ? Math.round(num(val)) : null;
+    else row[k] = String(val).trim() || null;
+  }
+  row.activo = !!f.activo.checked;
+  if (row.tipo !== "Moto") { row.cadena_km = null; row.cadena_recordatorio_km = null; }
+  row.presion_meses = row.presion_meses || 2; row.itv_aviso_meses = row.itv_aviso_meses ?? 2;
+  if (S.imagenNueva) {
+    if (S.imagenNueva.file) {
+      const blob = await comprimir(S.imagenNueva.file, 1000, "image/png");
+      const path = await subir("vehiculos", blob, "png");
+      row.imagen = sb.storage.from("vehiculos").getPublicUrl(path).data.publicUrl;
+    } else row.imagen = null;
+  }
+  if (id) await q(sb.from("vehiculos").update(row).eq("id", id));
+  else { row.orden = S.vehiculos.length + 1; await q(sb.from("vehiculos").insert(row)); }
+  await cargar();
+}
+
+// ---------- eventos ----------
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  try {
+    if (act === "abrir") { S.vid = id; S.screen = "vehiculo"; S.periodo = null; render(); scrollTo(0, 0); }
+    else if (act === "inicio") { S.screen = "inicio"; S.imagenNueva = null; S.editTipo = null; render(); scrollTo(0, 0); }
+    else if (act === "ajustes") { S.screen = "ajustes"; render(); scrollTo(0, 0); }
+    else if (act === "volverAjustes") { S.screen = "ajustes"; S.imagenNueva = null; S.editTipo = null; render(); }
+    else if (act === "volverVeh") { S.screen = "vehiculo"; render(); scrollTo(0, 0); }
+    else if (act === "resumen") { S.screen = "resumen"; render(); scrollTo(0, 0); }
+    else if (act === "periodo") { S.periodo = el.dataset.p; render(); }
+    else if (act === "cat") { abrirCat(el.dataset.cat); }
+    else if (act === "editReg") { const r = S.registros.find(x => x.id === id); abrirCat(r.categoria, id); $("#panel").scrollTop = 0; }
+    else if (act === "cerrar") cerrarSheet();
+    else if (act === "lleno") { S.lleno = !S.lleno; el.classList.toggle("on", S.lleno); el.setAttribute("aria-pressed", S.lleno); }
+    else if (act === "quitarFactura") { S.factura = null; pintarSheetKeep(); }
+    else if (act === "verFactura") {
+      if (S.factura.file) window.open(URL.createObjectURL(S.factura.file), "_blank");
+      else { const d = await q(sb.storage.from("facturas").createSignedUrl(S.factura.path, 3600)); window.open(d.signedUrl, "_blank"); }
+    }
+    else if (act === "borrarReg") { if (!confirm("¿Eliminar este registro?")) return; await q(sb.from("registros").delete().eq("id", id)); await cargar(); cerrarSheet(); render(); toast("Registro eliminado"); }
+    else if (act === "posponer") { localStorage.setItem("cadena:" + id, el.dataset.km); render(); toast("Te lo recordaré en 100 km"); }
+    else if (act === "editVeh") { S.vid = id; S.screen = "editVeh"; S.imagenNueva = null; S.editTipo = null; render(); scrollTo(0, 0); }
+    else if (act === "nuevoVeh") { S.vid = null; S.screen = "editVeh"; S.imagenNueva = null; S.editTipo = null; render(); scrollTo(0, 0); }
+    else if (act === "quitarImagen") { S.imagenNueva = { url: "", file: null }; render(); }
+    else if (act === "borrarVeh") {
+      const v = veh(id); if (!confirm("¿Eliminar " + v.nombre + " y todos sus registros? No se puede deshacer.")) return;
+      await q(sb.from("vehiculos").delete().eq("id", id)); await cargar(); S.screen = "ajustes"; render(); toast("Vehículo eliminado");
+    }
+    else if (act === "guardarNombre") { const n = $("#inMiNombre").value.trim(); if (!n) return; await q(sb.from("garaje_miembros").update({ nombre: n }).eq("user_id", uid)); S.me.nombre = n; toast("Nombre guardado"); }
+    else if (act === "unirse" || act === "crear") {
+      const n = $("#inNombre").value.trim(); if (!n) { toast("Escribe tu nombre"); return; }
+      el.disabled = true;
+      const cod = act === "crear" ? await q(sb.rpc("crear_garaje", { p_nombre: n })) : await q(sb.rpc("unirse_garaje", { p_codigo: $("#inCodigo").value, p_nombre: n }));
+      S.me = { nombre: n }; S.garaje = cod; await cargar(); escuchar(); render();
+    }
+  } catch (err) { console.error(err); toast("No se pudo completar: " + (err.message || err)); el.disabled = false; }
+});
+function pintarSheetKeep() { // repinta la hoja conservando lo escrito
+  const f = $("#fReg"), vals = f ? Object.fromEntries(new FormData(f).entries()) : {};
+  pintarSheet();
+  const g = $("#fReg"); if (g) Object.entries(vals).forEach(([k, v]) => { if (g[k] && g[k].type !== "file") g[k].value = v; });
+  if (S.sheet && S.sheet.cat === "gasolina") calcGas();
+}
+document.addEventListener("input", e => { if (e.target.closest("#fReg") && S.sheet && S.sheet.cat === "gasolina") calcGas(); });
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.act === "factura" && el.files[0]) { const fl = el.files[0]; S.factura = { file: fl, nombre: fl.name || "factura.jpg" }; pintarSheetKeep(); }
+  if (el.dataset.act === "imagen" && el.files[0]) { const fl = el.files[0]; S.imagenNueva = { file: fl, url: URL.createObjectURL(fl) }; keepVeh(); }
+  if (el.dataset.act === "tipoVeh") { S.editTipo = el.value; keepVeh(); }
+});
+function keepVeh() { const f = $("#fVeh"), vals = Object.fromEntries(new FormData(f).entries()), act = f.activo.checked; render(); const g = $("#fVeh"); Object.entries(vals).forEach(([k, v]) => { if (g[k] && g[k].type !== "file" && g[k].type !== "checkbox") g[k].value = v; }); g.activo.checked = act; }
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('[type="submit"]'); btn.disabled = true;
+  try {
+    if (f.id === "fReg") { await guardarRegistro(f); cerrarSheet(); render(); toast("Guardado"); }
+    if (f.id === "fVeh") { await guardarVehiculo(f); S.imagenNueva = null; S.editTipo = null; S.screen = f.dataset.id ? "ajustes" : "inicio"; render(); toast("Vehículo guardado"); }
+  } catch (err) { console.error(err); toast("No se pudo guardar: " + (err.message || err)); btn.disabled = false; }
+});
+
+// ---------- arranque ----------
+(async function init() {
+  if (!cfg.SUPABASE_URL || !window.supabase) { $("#app").innerHTML = '<div class="center"><p>Falta la configuración de Supabase (config.js).</p></div>'; return; }
+  sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "mis-vehiculos-auth" } });
+  try {
+    let { data: { session } } = await sb.auth.getSession();
+    if (!session) { const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; session = r.data.session; }
+    uid = session.user.id;
+    const m = await q(sb.from("garaje_miembros").select("*").eq("user_id", uid).maybeSingle());
+    if (m) { S.me = { nombre: m.nombre }; S.garaje = m.garaje_id; await cargar(); escuchar(); }
+    render();
+  } catch (err) { console.error(err); $("#app").innerHTML = `<div class="center"><p>No se pudo conectar.</p><p class="hint">${esc(err.message || err)}</p><button class="btn" onclick="location.reload()">Reintentar</button></div>`; }
+})();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { }));
+</script>
+</body>
+</html>
