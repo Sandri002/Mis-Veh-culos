@@ -129,7 +129,7 @@ function nombreVehiculo(libro, vehiculoId) {
 function guardarFactura(fila, vehiculo) {
   const props = PropertiesService.getScriptProperties();
   const base = props.getProperty('SUPABASE_URL') || SUPABASE_URL;
-  const clave = props.getProperty('SUPABASE_SERVICE_KEY');
+  const clave = claveSupabase();
   if (!base || !clave) return null;
   const resp = UrlFetchApp.fetch(base + '/storage/v1/object/facturas/' + encodeURI(fila.factura_path), {
     headers: { Authorization: 'Bearer ' + clave, apikey: clave },
@@ -191,7 +191,7 @@ function autorizar() {
   let secreto = props.getProperty('SECRETO');
   if (!secreto) { secreto = Utilities.getUuid().replace(/-/g, ''); props.setProperty('SECRETO', secreto); }
   Logger.log('Permisos concedidos. Carpeta de facturas: ' + carpetaFacturas().getUrl());
-  Logger.log(props.getProperty('SUPABASE_SERVICE_KEY') ? 'Clave de Supabase: OK' : 'FALTA la propiedad SUPABASE_SERVICE_KEY');
+  Logger.log(claveSupabase() ? 'Clave de Supabase: OK' : 'FALTA la propiedad SUPABASE_SERVICE_KEY');
   Logger.log('Orden para Supabase (paso 5), cambia PEGA_AQUI_LA_URL_EXEC por la URL de la implementación:\n' +
     "update sync_config set url = 'PEGA_AQUI_LA_URL_EXEC', secreto = '" + secreto + "' where id = 1;");
 }
@@ -214,7 +214,7 @@ function enviarALaApp() {
 
 function enviar_() {
   const ui = SpreadsheetApp.getUi();
-  const clave = PropertiesService.getScriptProperties().getProperty('SUPABASE_SERVICE_KEY');
+  const clave = claveSupabase();
   if (!clave) { ui.alert('Falta la propiedad SUPABASE_SERVICE_KEY en la configuración del script.'); return; }
   const libro = SpreadsheetApp.openById(HOJA_ID);
 
@@ -284,7 +284,7 @@ function igual(a, b) {
 }
 
 function api(metodo, ruta, cuerpo) {
-  const clave = PropertiesService.getScriptProperties().getProperty('SUPABASE_SERVICE_KEY');
+  const clave = claveSupabase();
   const base = PropertiesService.getScriptProperties().getProperty('SUPABASE_URL') || SUPABASE_URL;
   const opciones = {
     method: metodo.toLowerCase(),
@@ -297,4 +297,15 @@ function api(metodo, ruta, cuerpo) {
   if (resp.getResponseCode() >= 300) throw new Error('Supabase respondió ' + resp.getResponseCode() + ': ' + resp.getContentText());
   const texto = resp.getContentText();
   return texto ? JSON.parse(texto) : null;
+}
+
+// Busca la clave secreta de Supabase aunque el nombre de la propiedad tenga un espacio o una errata.
+function claveSupabase() {
+  const todas = PropertiesService.getScriptProperties().getProperties();
+  let clave = todas.SUPABASE_SERVICE_KEY;
+  if (!clave) Object.keys(todas).forEach(function (k) {
+    const v = String(todas[k] || '').trim();
+    if (!clave && (/SERVICE|SUPABASE_KEY|SECRET_KEY/i.test(k.trim()) || /^sb_secret_/.test(v))) clave = v;
+  });
+  return clave ? String(clave).trim() : null;
 }
