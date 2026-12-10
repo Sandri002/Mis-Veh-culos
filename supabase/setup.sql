@@ -141,6 +141,8 @@ grant select on public.garajes to authenticated;
 grant select, update on public.garaje_miembros to authenticated;
 grant select, insert, update, delete on public.vehiculos, public.registros to authenticated;
 grant execute on function public.mi_garaje() to anon, authenticated;
+-- El script de la hoja usa la clave secreta (service_role)
+grant select, insert, update, delete on public.garajes, public.garaje_miembros, public.vehiculos, public.registros to service_role;
 
 -- ---------- Fecha de modificación ----------
 create or replace function public.tocar_updated_at() returns trigger language plpgsql as $$
