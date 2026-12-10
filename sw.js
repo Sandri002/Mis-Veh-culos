@@ -1,5 +1,5 @@
 // Guarda la app para que abra rápido y sin cobertura. Cambia la versión al actualizar.
-const V = "vehiculos-v1";
+const V = "vehiculos-v2";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "img/yamaha.png", "img/troc.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

@@ -206,6 +206,13 @@ function avisos(v) {
   return out.sort((a, b) => b.rojo - a.rojo);
 }
 
+// Código que llega en el enlace de invitación (?codigo=XXXX); se recuerda por si se instala en la pantalla de inicio
+function codigoInvitacion() {
+  const c = new URLSearchParams(location.search).get("codigo");
+  if (c) localStorage.setItem("codigoInvitacion", c.toUpperCase());
+  return c ? c.toUpperCase() : (localStorage.getItem("codigoInvitacion") || "");
+}
+
 // ---------- pantallas ----------
 function render() {
   const app = $("#app");
@@ -222,7 +229,7 @@ function vistaEntrada() {
     <div><div class="kicker">Garaje</div><h1 class="big">Mis vehículos</h1></div>
     <p class="hint" style="font-size:14px">Escribe tu nombre y entra con el código del garaje. Si sois dos, los dos usáis el mismo código.</p>
     <label class="f">Tu nombre<input id="inNombre" maxlength="20" autocomplete="given-name"></label>
-    <label class="f">Código del garaje<input id="inCodigo" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.12em"></label>
+    <label class="f">Código del garaje<input id="inCodigo" value="${esc(codigoInvitacion())}" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.12em"></label>
     <button class="btn" data-act="unirse">Entrar</button>
     <button class="btn line" data-act="crear">Crear un garaje nuevo</button>
   </div>`;
@@ -371,7 +378,8 @@ function vistaAjustes() {
       <div class="card" style="display:flex;flex-direction:column;gap:12px">
         <label class="f">Tu nombre<input id="inMiNombre" value="${esc(S.me.nombre)}" maxlength="20"></label>
         <div class="row"><span>Código del garaje</span><span class="code">${esc(S.garaje)}</span></div>
-        <span class="hint">Compártelo con quien quieras que lleve los vehículos contigo.</span>
+        <span class="hint">Envía la invitación a tu pareja: le abre la app con el código ya puesto y solo tendrá que escribir su nombre. Cada móvil entra una sola vez y luego se queda abierto.</span>
+        <button class="btn" data-act="invitar">Invitar a mi pareja</button>
         <button class="btn line" data-act="guardarNombre">Guardar nombre</button>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:4px">
@@ -594,12 +602,19 @@ document.addEventListener("click", async e => {
       const v = veh(id); if (!confirm("¿Eliminar " + v.nombre + " y todos sus registros? No se puede deshacer.")) return;
       await q(sb.from("vehiculos").delete().eq("id", id)); await cargar(); S.screen = "ajustes"; render(); toast("Vehículo eliminado");
     }
+    else if (act === "invitar") {
+      const url = location.origin + location.pathname + "?codigo=" + encodeURIComponent(S.garaje);
+      const txt = "Únete a nuestro garaje en Mis vehículos (código " + S.garaje + ")";
+      if (navigator.share) { try { await navigator.share({ title: "Mis vehículos", text: txt, url }); } catch (e) { } }
+      else { await navigator.clipboard.writeText(txt + ": " + url); toast("Enlace copiado"); }
+    }
     else if (act === "guardarNombre") { const n = $("#inMiNombre").value.trim(); if (!n) return; await q(sb.from("garaje_miembros").update({ nombre: n }).eq("user_id", uid)); S.me.nombre = n; toast("Nombre guardado"); }
     else if (act === "unirse" || act === "crear") {
       const n = $("#inNombre").value.trim(); if (!n) { toast("Escribe tu nombre"); return; }
       el.disabled = true;
       const cod = act === "crear" ? await q(sb.rpc("crear_garaje", { p_nombre: n })) : await q(sb.rpc("unirse_garaje", { p_codigo: $("#inCodigo").value, p_nombre: n }));
-      S.me = { nombre: n }; S.garaje = cod; await cargar(); escuchar(); render();
+      S.me = { nombre: n }; S.garaje = cod; localStorage.removeItem("codigoInvitacion");
+      if (location.search) history.replaceState(null, "", location.pathname); await cargar(); escuchar(); render();
     }
   } catch (err) { console.error(err); toast("No se pudo completar: " + (err.message || err)); el.disabled = false; }
 });
