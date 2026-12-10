@@ -195,3 +195,106 @@ function autorizar() {
   Logger.log('Orden para Supabase (paso 5), cambia PEGA_AQUI_LA_URL_EXEC por la URL de la implementación:\n' +
     "update sync_config set url = 'PEGA_AQUI_LA_URL_EXEC', secreto = '" + secreto + "' where id = 1;");
 }
+
+// ---------- De la hoja a la app (botón del menú) ----------
+// Añade el menú "Mis vehículos" al abrir la hoja.
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Mis vehículos')
+    .addItem('Enviar cambios a la app', 'enviarALaApp')
+    .addToUi();
+}
+
+const CAMPOS_NUM = ['km', 'importe', 'precio_litro', 'presion_del', 'presion_tras'];
+
+// Pasa a la app las filas nuevas o cambiadas de las pestañas de registros.
+// No borra nada en la app: para borrar, hazlo desde la app.
+function enviarALaApp() {
+  try { enviar_(); } catch (e) { SpreadsheetApp.getUi().alert('No se pudo enviar: ' + e.message); }
+}
+
+function enviar_() {
+  const ui = SpreadsheetApp.getUi();
+  const clave = PropertiesService.getScriptProperties().getProperty('SUPABASE_SERVICE_KEY');
+  if (!clave) { ui.alert('Falta la propiedad SUPABASE_SERVICE_KEY en la configuración del script.'); return; }
+  const libro = SpreadsheetApp.openById(HOJA_ID);
+
+  // Vehículos: nombre en la hoja -> id y garaje en la app
+  const enApp = api('GET', 'vehiculos?select=id,garaje_id');
+  const garajeDe = {};
+  enApp.forEach(function (v) { garajeDe[v.id] = v.garaje_id; });
+  const hv = libro.getSheetByName(VEHICULOS.hoja);
+  const vehiculos = {};
+  hv.getRange(2, 1, Math.max(hv.getLastRow() - 1, 1), VEHICULOS.id).getValues().forEach(function (r) {
+    const id = String(r[VEHICULOS.id - 1] || '');
+    if (r[0] && garajeDe[id]) vehiculos[String(r[0]).trim()] = id;
+  });
+
+  // Lo que ya hay en la app, para enviar solo lo que cambia
+  const actuales = {};
+  api('GET', 'registros?select=*').forEach(function (r) { actuales[r.id] = r; });
+
+  let nuevos = 0, cambiados = 0;
+  const avisos = [];
+  Object.keys(PESTANAS).forEach(function (cat) {
+    const conf = PESTANAS[cat];
+    const hoja = libro.getSheetByName(conf.hoja);
+    const ultima = hoja.getLastRow();
+    if (ultima < 2) return;
+    const datos = hoja.getRange(2, 1, ultima - 1, conf.id).getValues();
+    const campos = Object.keys(conf.cols).filter(function (c) { return c !== 'vehiculo' && c !== 'factura'; });
+    const envio = [];
+    datos.forEach(function (r, i) {
+      const fecha = r[conf.cols.fecha - 1];
+      const nombre = String(r[conf.cols.vehiculo - 1] || '').trim();
+      if (!fecha && !nombre) return;
+      const vid = vehiculos[nombre];
+      if (!(fecha instanceof Date) || !vid) { avisos.push(conf.hoja + ', fila ' + (i + 2) + ': falta fecha o el vehículo no existe'); return; }
+      let id = String(r[conf.id - 1] || '');
+      if (!id) { id = Utilities.getUuid(); hoja.getRange(i + 2, conf.id).setValue(id); }
+      const fila = { id: id, garaje_id: garajeDe[vid], vehiculo_id: vid, categoria: cat };
+      campos.forEach(function (c) { fila[c] = valorParaApp(c, r[conf.cols[c] - 1]); });
+      const antes = actuales[id];
+      if (!antes) { fila.creado_por = 'Hoja'; nuevos++; envio.push(fila); return; }
+      const distinto = ['vehiculo_id', 'categoria'].concat(campos).some(function (c) { return !igual(fila[c], antes[c]); });
+      if (distinto) { fila.creado_por = antes.creado_por; cambiados++; envio.push(fila); }
+    });
+    for (let k = 0; k < envio.length; k += 200) api('POST', 'registros?on_conflict=id', envio.slice(k, k + 200));
+  });
+
+  ui.alert('Enviado a la app: ' + nuevos + ' nuevos y ' + cambiados + ' cambiados.' +
+    (avisos.length ? '\n\nNo enviadas (revísalas):\n' + avisos.slice(0, 15).join('\n') : ''));
+}
+
+function valorParaApp(campo, v) {
+  if (v === '' || v === null || v === undefined) return campo === 'lleno' ? false : null;
+  if (CAMPOS_FECHA.indexOf(campo) >= 0) return v instanceof Date ? Utilities.formatDate(v, 'Europe/Madrid', 'yyyy-MM-dd') : null;
+  if (campo === 'lleno') return v === true || String(v).toUpperCase() === 'TRUE';
+  if (CAMPOS_NUM.indexOf(campo) >= 0) {
+    const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[€\s.]/g, '').replace(',', '.'));
+    if (isNaN(n)) return null;
+    return campo === 'km' ? Math.round(n) : n;
+  }
+  return String(v).trim() || null;
+}
+
+function igual(a, b) {
+  if ((a === null || a === undefined || a === '') && (b === null || b === undefined || b === '')) return true;
+  if (typeof a === 'number' || typeof b === 'number') return Math.abs(Number(a) - Number(b)) < 0.0001;
+  return String(a) === String(b);
+}
+
+function api(metodo, ruta, cuerpo) {
+  const clave = PropertiesService.getScriptProperties().getProperty('SUPABASE_SERVICE_KEY');
+  const base = PropertiesService.getScriptProperties().getProperty('SUPABASE_URL') || SUPABASE_URL;
+  const opciones = {
+    method: metodo.toLowerCase(),
+    headers: { apikey: clave, Authorization: 'Bearer ' + clave, Prefer: 'resolution=merge-duplicates,return=minimal' },
+    contentType: 'application/json',
+    muteHttpExceptions: true
+  };
+  if (cuerpo) opciones.payload = JSON.stringify(cuerpo);
+  const resp = UrlFetchApp.fetch(base + '/rest/v1/' + ruta, opciones);
+  if (resp.getResponseCode() >= 300) throw new Error('Supabase respondió ' + resp.getResponseCode() + ': ' + resp.getContentText());
+  const texto = resp.getContentText();
+  return texto ? JSON.parse(texto) : null;
+}
