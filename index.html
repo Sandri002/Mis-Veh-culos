@@ -67,9 +67,11 @@ h1.big{margin:2px 0 0;font-size:30px;font-weight:800;letter-spacing:-.8px}
 .darkcard{position:relative;overflow:hidden;border-radius:26px;padding:18px 20px;background:radial-gradient(100% 120% at 80% 0%,#4A4A4D 0%,#262628 55%,#111112 100%);color:#fff;display:flex;flex-direction:column;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
 .darkcard .ghost{position:absolute;right:-6px;bottom:-22px;font-size:96px;font-weight:900;letter-spacing:-5px;color:rgba(255,255,255,.07)}
 .chip{align-self:flex-start;font-size:12px;font-weight:600;background:rgba(255,255,255,.14);border-radius:10px;padding:5px 10px;position:relative}
-.bars{height:150px;display:flex;align-items:flex-end;justify-content:space-around;gap:10px;border-bottom:1px solid var(--line)}
-.bars .b{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;max-width:96px}
-.bars .b i{display:block;width:54px;border-radius:12px 12px 4px 4px}
+.bars{display:flex;align-items:flex-end;gap:6px;min-width:0}
+.bars .b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;flex:1 1 0;min-width:0;max-width:80px;height:168px;border:0;background:none;padding:0}
+.bars .b em{font-style:normal;font-size:11px;font-weight:600;white-space:nowrap}
+.bars .b i{display:block;width:100%;max-width:44px;border-radius:10px 10px 3px 3px}
+.bars .b small{font-size:11px;color:var(--muted);border-top:1px solid var(--line);width:100%;text-align:center;padding-top:6px}
 .track{height:7px;border-radius:4px;background:#EFEFEC}.track i{display:block;height:7px;border-radius:4px;background:#2A2A2C}
 .track.prev{height:4px;background:#F4F4F2}.track.prev i{height:4px;background:#C9C9C5}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
@@ -134,7 +136,8 @@ const S = { me: null, garaje: null, vehiculos: [], registros: [], screen: "inici
 // ---------- utilidades ----------
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const eur = n => (Number(n) || 0).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const eur = n => { const [e, d] = Math.abs(Number(n) || 0).toFixed(2).split("."); return (n < 0 ? "-" : "") + e.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + d + " €"; };
+const eurCorto = n => n >= 1000 ? (n / 1000).toFixed(1).replace(".", ",").replace(",0", "") + " mil €" : Math.round(n) + " €";
 const num = v => { if (v === null || v === undefined || v === "") return null; const n = parseFloat(String(v).replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return isNaN(n) ? null : n; };
 const kmFmt = n => n == null ? "–" : Math.round(n).toLocaleString("es-ES");
 const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -300,7 +303,7 @@ function calcResumen(v, per) {
   // km del periodo
   const conKm = all.filter(r => r.km != null);
   let kmPer = 0;
-  if (per === "Total") { if (conKm.length) kmPer = Math.max(...conKm.map(r => r.km)) - Math.min(...conKm.map(r => r.km)); }
+  if (per === "Total") { if (conKm.length > 1) kmPer = Math.max(...conKm.map(r => r.km)) - Math.min(...conKm.map(r => r.km)); }
   else {
     const dentro = conKm.filter(enRango), antes = conKm.filter(r => r.fecha < per + "-01-01");
     if (dentro.length) { const max = Math.max(...dentro.map(r => r.km)); const base = antes.length ? Math.max(...antes.map(r => r.km)) : Math.min(...dentro.map(r => r.km)); kmPer = Math.max(0, max - base); }
@@ -325,7 +328,9 @@ function aniosDe(v) {
 }
 function vistaResumen(v) {
   const anios = aniosDe(v);
-  const opciones = anios.slice(-3).concat("Total");
+  const opciones = anios.slice(-3);
+  if (S.periodo && S.periodo !== "Total" && anios.includes(S.periodo) && !opciones.includes(S.periodo)) opciones.splice(0, 1, S.periodo);
+  opciones.push("Total");
   if (!S.periodo || !opciones.includes(S.periodo)) S.periodo = anios.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : "Total";
   const per = S.periodo, R = calcResumen(v, per);
   const prevY = per !== "Total" && anios.includes(String(Number(per) - 1)) ? String(Number(per) - 1) : null;
@@ -333,7 +338,7 @@ function vistaResumen(v) {
   let titulo, chip;
   if (per === "Total") { titulo = "Coste total con la compra"; chip = "Gastos " + eur(R.gastos) + " · compra " + eur(R.compraEn); }
   else { titulo = "Gasto en " + per; chip = Rp && Rp.total > 0 ? (R.total >= Rp.total ? "+" : "") + Math.round((R.total - Rp.total) / Rp.total * 100) + " % respecto a " + prevY : "Primer año con datos"; }
-  const porAnio = anios.map(y => [y, calcResumen(v, y).total]);
+  const porAnio = anios.map(y => [y, calcResumen(v, y).gastos]).filter((x, i, a) => x[1] > 0 || a.slice(0, i).some(z => z[1] > 0));
   const ymax = Math.max(1, ...porAnio.map(x => x[1]));
   const media = porAnio.length ? porAnio.reduce((s, x) => s + x[1], 0) / porAnio.length : 0;
   const max = Math.max(1, ...GASTO_CATS.map(c => R.cat[c]), ...(Rp ? GASTO_CATS.map(c => Rp.cat[c]) : [0]));
@@ -347,9 +352,9 @@ function vistaResumen(v) {
         <span style="font-size:36px;font-weight:800;letter-spacing:-1px;position:relative">${eur(R.total)}</span>
         <span class="chip">${esc(chip)}</span></div>
       ${porAnio.length ? `<div class="card" style="display:flex;flex-direction:column;gap:12px">
-        <div class="row"><span class="sec-title">Gasto por años</span><span class="hint">Media anual ${eur(media)}</span></div>
-        <div class="bars">${porAnio.map(([y, t]) => `<div class="b"><span style="font-size:12px;font-weight:600">${eur(t)}</span><i style="height:${Math.max(6, Math.round(t / ymax * 110))}px;background:${per === "Total" || per === y ? "#2A2A2C" : "#CFCFCB"}"></i></div>`).join("")}</div>
-        <div style="display:flex;justify-content:space-around;gap:10px;margin-top:-4px">${porAnio.map(([y]) => `<span class="hint" style="flex:1;max-width:96px;text-align:center">${y}</span>`).join("")}</div>
+        <div class="row"><span class="sec-title">Gasto por años</span><span class="hint">Sin la compra · media ${eurCorto(media)}</span></div>
+        <div class="bars">${porAnio.map(([y, t]) => `<button class="b" data-act="periodo" data-p="${y}" aria-label="Ver ${y}"><em>${eurCorto(t)}</em><i style="height:${Math.max(4, Math.round(t / ymax * 110))}px;background:${per === "Total" || per === y ? "#2A2A2C" : "#CFCFCB"}"></i><small>${y}</small></button>`).join("")}</div>
+        <span class="hint">Toca un año para ver su detalle.</span>
       </div>` : ""}
       <div class="card" style="display:flex;flex-direction:column;gap:12px">
         <div class="row"><span class="sec-title">Por categoría</span>${Rp ? `<span class="hint" style="display:flex;align-items:center;gap:6px"><i style="width:14px;height:4px;border-radius:2px;background:#C9C9C5;display:inline-block"></i>En ${prevY}</span>` : ""}</div>
@@ -361,7 +366,7 @@ function vistaResumen(v) {
         ${per !== "Total" && Number(v.precio_compra) && !v.fecha_compra ? `<span class="hint">La compra no cuenta en los años porque falta su fecha (Editar vehículo).</span>` : ""}
       </div>
       <div class="mini">
-        <div><span>Km ${per === "Total" ? "recorridos" : "en " + per}</span><b>${kmFmt(R.kmPer)}</b></div>
+        <div><span>Km ${per === "Total" ? "recorridos" : "en " + per}</span><b>${R.kmPer ? kmFmt(R.kmPer) : "–"}</b></div>
         <div><span>Consumo</span><b>${R.consumo ? R.consumo.toFixed(1).replace(".", ",") : "–"} <span>L/100</span></b></div>
         <div><span>Coste por km</span><b>${R.costeKm ? R.costeKm.toFixed(2).replace(".", ",") : "–"} <span>€/km</span></b></div>
       </div>
